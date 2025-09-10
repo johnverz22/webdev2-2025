@@ -54,7 +54,6 @@ public class HomeController {
         newCar.setColor(car.getColor());
         carRepository.save(newCar);
 
-
         return "redirect:/";
 
 

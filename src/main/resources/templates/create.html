@@ -6,6 +6,7 @@
 </head>
 <body>
 <form action="/save" method="post" th:object="${car}">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
     <input type="text" th:field="*{make}" placeholder="Make">
     <div th:if="${#fields.hasErrors('make')}" th:errors="*{make}"></div>
     <input type="text" th:field="*{model}" placeholder="Model">
