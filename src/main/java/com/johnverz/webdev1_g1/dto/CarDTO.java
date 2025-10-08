@@ -13,10 +13,10 @@ public class CarDTO{
     @NotBlank
     private String model;
 
-    @Min(1900)
-    @Max(2025)
+    //@Min(1900)
+    //@Max(2025)
     private int year;
-    @NotBlank
+    //@NotBlank
     private String color;
 
     public String getMake() {

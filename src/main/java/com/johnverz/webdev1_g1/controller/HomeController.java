@@ -21,6 +21,10 @@ public class HomeController {
         this.carRepository = carRepository;
     }
 
+    @GetMapping("/car-ajax")
+    public String carAjax(Model model) {
+        return "car-ajax";
+    }
     @GetMapping("/")
     public String index(Model model){
         List<Car> cars = carRepository.findAll();
