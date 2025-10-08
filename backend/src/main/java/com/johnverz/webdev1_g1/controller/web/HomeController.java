@@ -1,4 +1,4 @@
-package com.johnverz.webdev1_g1.controller;
+package com.johnverz.webdev1_g1.controller.web;
 
 import com.johnverz.webdev1_g1.dto.CarDTO;
 import com.johnverz.webdev1_g1.exception.ResourceNotFoundException;
