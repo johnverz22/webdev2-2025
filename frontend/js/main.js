@@ -62,7 +62,9 @@ function saveCar(e) {
 
     fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json",
+            "Authorization" : "Bearer eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzZWxmIiwic3ViIjoiaGFubmFoIiwiZXhwIjoxNzYxMDIzNjk0LCJpYXQiOjE3NjEwMjAwOTQsInNjb3BlIjoiIn0.HsB3wvTYiUZ_IFdsZxNwFD8pGiMjma2ZkreHjSsJsTU"
+        },
         body: JSON.stringify(car)
     })
         .then(res => res.json())
