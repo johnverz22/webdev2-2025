@@ -1,63 +1,323 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Car Inventory</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <title>Car Inventory (React + Login)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
+
 <body class="bg-gray-50 min-h-screen flex flex-col items-center p-8">
+  <div id="root" class="w-full"></div>
 
-<div class="w-full max-w-5xl bg-white shadow-md rounded-lg p-6">
-    <div class="flex justify-between items-center mb-4">
-        <h1 class="text-2xl font-semibold text-gray-700">Car Inventory</h1>
-        <button onclick="openCreateModal()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Add Car</button>
-    </div>
+  <script type="text/babel">
+    const apiBase = "http://localhost:8000/api/cars";
+    const loginUrl = "http://localhost:8000/api/auth/login";
 
-    <table class="w-full border-collapse">
-        <thead class="bg-gray-200">
-        <tr>
-            <th class="p-2 border">No.</th>
-            <th class="p-2 border">Make</th>
-            <th class="p-2 border">Model</th>
-            <th class="p-2 border">Year</th>
-            <th class="p-2 border">Color</th>
-            <th class="p-2 border">Actions</th>
-        </tr>
-        </thead>
-        <tbody id="carTableBody"></tbody>
-    </table>
-</div>
+    function App() {
+      const [cars, setCars] = React.useState([]);
+      const [showModal, setShowModal] = React.useState(false);
+      const [showLogin, setShowLogin] = React.useState(false);
+      const [token, setToken] = React.useState(localStorage.getItem("token") || "");
 
-<!-- Modal -->
-<div id="carModal" class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-    <div class="bg-white rounded-lg w-96 p-6">
-        <h2 id="modalTitle" class="text-xl font-semibold mb-4"></h2>
-        <form id="carForm" onsubmit="saveCar(event)">
-            <input type="hidden" id="carId">
-            <div class="mb-2">
-                <label class="block text-gray-700">Make</label>
-                <input id="carMake" class="border p-2 w-full rounded" required>
-            </div>
-            <div class="mb-2">
-                <label class="block text-gray-700">Model</label>
-                <input id="carModel" class="border p-2 w-full rounded" required>
-            </div>
-            <div class="mb-2">
-                <label class="block text-gray-700">Year</label>
-                <input id="carYear" type="number" class="border p-2 w-full rounded" required>
-            </div>
-            <div class="mb-2">
-                <label class="block text-gray-700">Color</label>
-                <input id="carColor" class="border p-2 w-full rounded" required>
-            </div>
-            <div class="flex justify-end mt-4 space-x-2">
-                <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Cancel</button>
-                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Save</button>
-            </div>
-        </form>
-    </div>
-</div>
+      const [editingCar, setEditingCar] = React.useState(null);
+      const [form, setForm] = React.useState({ make: "", model: "", year: "", color: "" });
+      const [loginForm, setLoginForm] = React.useState({ username: "", password: "" });
 
-<script src="js/main.js"></script>
+      React.useEffect(() => {
+        if (token) fetchCars();
+      }, [token]);
+
+      function fetchCars() {
+        fetch(apiBase, {
+          headers: { "Authorization": `Bearer ${token}` }
+        })
+          .then(res => res.json())
+          .then(setCars)
+          .catch(console.error);
+      }
+
+      function openCreateModal() {
+        setEditingCar(null);
+        setForm({ make: "", model: "", year: "", color: "" });
+        setShowModal(true);
+      }
+
+      function openEditModal(car) {
+        setEditingCar(car);
+        setForm({
+          make: car.make,
+          model: car.model,
+          year: car.year,
+          color: car.color
+        });
+        setShowModal(true);
+      }
+
+      function closeModal() {
+        setShowModal(false);
+      }
+
+      function handleChange(e) {
+        const { id, value } = e.target;
+        setForm(prev => ({ ...prev, [id]: value }));
+      }
+
+      function handleLoginChange(e) {
+        const { id, value } = e.target;
+        setLoginForm(prev => ({ ...prev, [id]: value }));
+      }
+
+      function saveCar(e) {
+        e.preventDefault();
+        const method = editingCar ? "PUT" : "POST";
+        const url = editingCar ? `${apiBase}/${editingCar.id}` : apiBase;
+
+        fetch(url, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify(form)
+        })
+          .then(res => res.json())
+          .then(() => {
+            closeModal();
+            fetchCars();
+          })
+          .catch(console.error);
+      }
+
+      function deleteCar(id) {
+        if (!confirm("Delete this car?")) return;
+        fetch(`${apiBase}/${id}`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${token}` }
+        })
+          .then(() => fetchCars())
+          .catch(console.error);
+      }
+
+      function loginUser(e) {
+        e.preventDefault();
+        fetch(loginUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(loginForm)
+        })
+          .then(res => {
+            if (!res.ok) throw new Error("Invalid credentials");
+            return res.json();
+          })
+          .then(data => {
+            localStorage.setItem("token", data.token);
+            setToken(data.token);
+            setShowLogin(false);
+            fetchCars();
+          })
+          .catch(() => alert("Login failed. Please check your credentials."));
+      }
+
+      function logout() {
+        localStorage.removeItem("token");
+        setToken("");
+        setCars([]);
+      }
+
+      if (!token) {
+        return (
+          <div className="bg-white shadow-md rounded-lg p-6 w-full max-w-md text-center">
+            <h1 className="text-2xl font-semibold text-gray-700 mb-4">Car Inventory</h1>
+            <p className="text-gray-600 mb-4">Please log in to access the system.</p>
+            <button
+              onClick={() => setShowLogin(true)}
+              className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            >
+              Log In
+            </button>
+
+            {showLogin && (
+              <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                <div className="bg-white rounded-lg w-96 p-6">
+                  <h2 className="text-xl font-semibold mb-4">User Login</h2>
+                  <form onSubmit={loginUser}>
+                    <div className="mb-3">
+                      <label className="block text-gray-700">Username</label>
+                      <input
+                        id="username"
+                        value={loginForm.username}
+                        onChange={handleLoginChange}
+                        className="border p-2 w-full rounded"
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label className="block text-gray-700">Password</label>
+                      <input
+                        id="password"
+                        type="password"
+                        value={loginForm.password}
+                        onChange={handleLoginChange}
+                        className="border p-2 w-full rounded"
+                        required
+                      />
+                    </div>
+                    <div className="flex justify-end mt-4 space-x-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowLogin(false)}
+                        className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                      >
+                        Login
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      return (
+        <div className="w-full max-w-5xl bg-white shadow-md rounded-lg p-6">
+          <div className="flex justify-between items-center mb-4">
+            <h1 className="text-2xl font-semibold text-gray-700">Car Inventory</h1>
+            <div className="space-x-2">
+              <button
+                onClick={openCreateModal}
+                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+              >
+                Add Car
+              </button>
+              <button
+                onClick={logout}
+                className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <table className="w-full border-collapse">
+            <thead className="bg-gray-200">
+              <tr>
+                <th className="p-2 border">No.</th>
+                <th className="p-2 border">Make</th>
+                <th className="p-2 border">Model</th>
+                <th className="p-2 border">Year</th>
+                <th className="p-2 border">Color</th>
+                <th className="p-2 border">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cars.map((car, index) => (
+                <tr key={car.id} className="text-center">
+                  <td className="border p-2">{index + 1}</td>
+                  <td className="border p-2">{car.make}</td>
+                  <td className="border p-2">{car.model}</td>
+                  <td className="border p-2">{car.year}</td>
+                  <td className="border p-2">{car.color}</td>
+                  <td className="border p-2 space-x-2">
+                    <button
+                      onClick={() => openEditModal(car)}
+                      className="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => deleteCar(car.id)}
+                      className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {showModal && (
+            <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+              <div className="bg-white rounded-lg w-96 p-6">
+                <h2 className="text-xl font-semibold mb-4">
+                  {editingCar ? "Edit Car" : "Add Car"}
+                </h2>
+                <form onSubmit={saveCar}>
+                  <div className="mb-2">
+                    <label className="block text-gray-700">Make</label>
+                    <input
+                      id="make"
+                      value={form.make}
+                      onChange={handleChange}
+                      className="border p-2 w-full rounded"
+                      required
+                    />
+                  </div>
+                  <div className="mb-2">
+                    <label className="block text-gray-700">Model</label>
+                    <input
+                      id="model"
+                      value={form.model}
+                      onChange={handleChange}
+                      className="border p-2 w-full rounded"
+                      required
+                    />
+                  </div>
+                  <div className="mb-2">
+                    <label className="block text-gray-700">Year</label>
+                    <input
+                      id="year"
+                      type="number"
+                      value={form.year}
+                      onChange={handleChange}
+                      className="border p-2 w-full rounded"
+                      required
+                    />
+                  </div>
+                  <div className="mb-2">
+                    <label className="block text-gray-700">Color</label>
+                    <input
+                      id="color"
+                      value={form.color}
+                      onChange={handleChange}
+                      className="border p-2 w-full rounded"
+                      required
+                    />
+                  </div>
+                  <div className="flex justify-end mt-4 space-x-2">
+                    <button
+                      type="button"
+                      onClick={closeModal}
+                      className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
 </body>
 </html>
