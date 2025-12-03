@@ -31,7 +31,7 @@ public class JwtTokenService {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("self")
                 .issuedAt(now)
-                .expiresAt(now.plus(1, ChronoUnit.HOURS)) // 1 hour expiration
+                .expiresAt(now.plus(1, ChronoUnit.DAYS)) // 1 hour expiration
                 .subject(authentication.getName())
                 .claim("scope", scope)
                 .build();

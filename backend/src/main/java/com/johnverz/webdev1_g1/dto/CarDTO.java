@@ -1,8 +1,5 @@
 package com.johnverz.webdev1_g1.dto;
 
-import jakarta.persistence.Entity;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
 public class CarDTO{
@@ -13,11 +10,9 @@ public class CarDTO{
     @NotBlank
     private String model;
 
-    //@Min(1900)
-    //@Max(2025)
     private int year;
-    //@NotBlank
     private String color;
+    private Integer ownerId; // Optional - for assigning car to owner
 
     public String getMake() {
         return make;
@@ -49,5 +44,13 @@ public class CarDTO{
 
     public void setColor(String color) {
         this.color = color;
+    }
+
+    public Integer getOwnerId() {
+        return ownerId;
+    }
+
+    public void setOwnerId(Integer ownerId) {
+        this.ownerId = ownerId;
     }
 }

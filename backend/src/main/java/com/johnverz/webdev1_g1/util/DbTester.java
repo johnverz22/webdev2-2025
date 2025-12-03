@@ -1,6 +1,7 @@
 
 package com.johnverz.webdev1_g1.util;
 
+import com.johnverz.webdev1_g1.model.Owner;
 import com.johnverz.webdev1_g1.repository.CarRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -26,6 +27,12 @@ public class DbTester implements CommandLineRunner {
 //        carRepository.findAll().forEach(carRow -> {
 //            System.out.println(carRow.getMake() + " " + carRow.getModel() + " " + carRow.getColor());
 //        });
+
+        Owner owner = new Owner();
+        owner.setFirstName("John");
+        owner.setLastName("Doe");
+        owner.setEmail("johndoe@gmail.com");
+        owner.setPhone("09367100111");
 
     }
 }
