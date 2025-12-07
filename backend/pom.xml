@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.johnverz</groupId>
-    <artifactId>webdev1_g1</artifactId>
+    <artifactId>webdev2</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>webdev1_g1</name>
-    <description>webdev1_g1</description>
+    <name>webdev2</name>
+    <description>webdev2</description>
     <url/>
     <licenses>
         <license/>
