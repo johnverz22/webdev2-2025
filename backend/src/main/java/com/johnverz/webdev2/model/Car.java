@@ -3,6 +3,9 @@ package com.johnverz.webdev2.model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import org.springframework.data.annotation.CreatedDate;
+
+import java.time.LocalDateTime;
 
 @Entity
 
@@ -16,8 +19,13 @@ public class Car{
     private String model;
     private int year;
     private String color;
-    @Column(name = "pictuer_path")
+
+    @Column(name = "picture_path")
     private String picturePath;
+
+    @Column(name = "created_at", updatable = false)
+    @CreatedDate
+    private LocalDateTime createdAt;
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
@@ -82,5 +90,13 @@ public class Car{
 
     public void setPicturePath(String picturePath) {
         this.picturePath = picturePath;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

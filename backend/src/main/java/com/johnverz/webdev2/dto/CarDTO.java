@@ -3,7 +3,10 @@ package com.johnverz.webdev2.dto;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
+
 public class CarDTO{
+    private int id;
     @NotBlank(message ="Plate Number is required")
     private String plateNo;
 
@@ -18,6 +21,8 @@ public class CarDTO{
     private Integer ownerId; // Optional - for assigning car to owner
 
     private MultipartFile picture;
+
+    private LocalDateTime createdAt;
 
     public String getMake() {
         return make;
@@ -73,5 +78,21 @@ public class CarDTO{
 
     public void setPlateNo(String plateNo) {
         this.plateNo = plateNo;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 }

@@ -21,22 +21,21 @@ import java.util.UUID;
 
 @Service
 public class CarService {
-    private final CarRepository repository;
     private final OwnerRepository ownerRepository;
     private final CarRepository carRepository;
 
-    public CarService(CarRepository repository, OwnerRepository ownerRepository, CarRepository carRepository){
-        this.repository = repository;
+    public CarService(OwnerRepository ownerRepository, CarRepository carRepository){
         this.ownerRepository = ownerRepository;
         this.carRepository = carRepository;
     }
 
     public List<Car> findAll(){
-        return repository.findAll();
+        return carRepository.findAll();
     }
     public Page<CarOwnerResponse> findAll(Pageable pageable){
         Page<Car> carPage = carRepository.findAll(pageable);
 
+        //Server -> Client: entity to dto
         Page<CarOwnerResponse> dtoPage = carPage.map(car -> {
             CarOwnerResponse dto = new CarOwnerResponse(
                     car.getId(),
@@ -57,7 +56,7 @@ public class CarService {
 
 
     public Car findById(int id){
-        return repository.findById(id).orElse(null);
+        return carRepository.findById(id).orElse(null);
     }
 
     public Car save(CarDTO carDTO){
@@ -93,7 +92,8 @@ public class CarService {
                 System.out.println(e.getMessage());
             }
         }
-
+        //Client -> Server: dto to entity
+        //Server -> Client: entity to dto
         Car newCar = new Car();
         newCar.setModel(carDTO.getModel());
         newCar.setPlateNo(carDTO.getPlateNo());
@@ -108,7 +108,7 @@ public class CarService {
             newCar.setOwner(owner);
         }
         
-        return repository.save(newCar);
+        return carRepository.save(newCar);
     }
 
     public Car updateCar(Car car, CarDTO carDTO){
@@ -125,7 +125,7 @@ public class CarService {
             car.setOwner(null); // Remove owner if ownerId is null
         }
         
-        return repository.save(car);
+        return carRepository.save(car);
     }
 
     public void changeOwner(int carId, Integer ownerId){
@@ -136,15 +136,15 @@ public class CarService {
             }else{
                 car.setOwner(null); //un-assign a car to an owner
             }
-            repository.save(car);
+            carRepository.save(car);
         }
     }
 
     public List<CarOwnerResponse> getAllCarsWithOwners(){
-        return repository.getCarsWithOwners();
+        return carRepository.getCarsWithOwners();
     }
     public void deleteCar(int id){
-        repository.deleteById(id);
+        carRepository.deleteById(id);
     }
 
     public void saveOwner(Owner owner){
